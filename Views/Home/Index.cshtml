@@ -1,0 +1,157 @@
+@model FundManagementSystem.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = "Overview of fund management activities";
+}
+@section Styles {
+<style>
+.chart-card { height: 280px; }
+.balance-card { background: linear-gradient(135deg, #0f2d1f 0%, #1e6f50 100%); color: white; }
+.trend-up { color: #27ae60; font-size: .75rem; }
+</style>
+}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card green h-100">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">@Model.TotalUsers</div>
+            <div class="stat-label">Total Members</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card blue h-100">
+            <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
+            <div class="stat-value">৳@Model.TotalFundCollected.ToString("N0")</div>
+            <div class="stat-label">Total Fund Collected</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card red h-100">
+            <div class="stat-icon"><i class="bi bi-heart-fill"></i></div>
+            <div class="stat-value">৳@Model.TotalDonationSpent.ToString("N0")</div>
+            <div class="stat-label">Total Donations Spent</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card gold h-100">
+            <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+            <div class="stat-value">৳@Model.CurrentBalance.ToString("N0")</div>
+            <div class="stat-label">Current Balance</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="section-header">
+                    <h5><i class="bi bi-bar-chart-fill text-success me-2"></i>Monthly Fund vs Donation (@DateTime.Now.Year)</h5>
+                </div>
+                <canvas id="monthlyChart" style="max-height:240px"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="section-header">
+                    <h5><i class="bi bi-pie-chart-fill text-primary me-2"></i>Balance Summary</h5>
+                </div>
+                <canvas id="balancePie" style="max-height:200px"></canvas>
+                <div class="mt-3 d-flex justify-content-center gap-3 flex-wrap">
+                    <div class="text-center"><span class="badge" style="background:#1e6f50">Fund</span><br/>৳@Model.TotalFundCollected.ToString("N0")</div>
+                    <div class="text-center"><span class="badge bg-danger">Spent</span><br/>৳@Model.TotalDonationSpent.ToString("N0")</div>
+                    <div class="text-center"><span class="badge" style="background:#f4a926">Balance</span><br/>৳@Model.CurrentBalance.ToString("N0")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="section-header">
+                    <h5><i class="bi bi-clock-history me-2 text-success"></i>Recent Fund Collections</h5>
+                    <a asp-controller="Funds" asp-action="Index" class="btn btn-sm btn-outline-success">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Member</th><th>Amount</th><th>Date</th></tr></thead>
+                        <tbody>
+                        @foreach (var f in Model.RecentFunds)
+                        {
+                            <tr>
+                                <td><i class="bi bi-person-circle text-muted me-1"></i>@f.UserName</td>
+                                <td><span class="badge-amount">৳@f.Amount.ToString("N0")</span></td>
+                                <td class="text-muted">@f.Date.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="section-header">
+                    <h5><i class="bi bi-heart me-2 text-danger"></i>Recent Donations</h5>
+                    <a asp-controller="Donations" asp-action="Index" class="btn btn-sm btn-outline-danger">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Title</th><th>Amount</th><th>Date</th></tr></thead>
+                        <tbody>
+                        @foreach (var d in Model.RecentDonations)
+                        {
+                            <tr>
+                                <td><i class="bi bi-tag text-muted me-1"></i>@d.Title</td>
+                                <td><span class="badge-expense">৳@d.Amount.ToString("N0")</span></td>
+                                <td class="text-muted">@d.Date.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const months = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyFunds.Select(m => m.Month)));
+const fundData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyFunds.Select(m => m.Amount)));
+const donData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyDonations.Select(m => m.Amount)));
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [
+            { label: 'Fund Collected (৳)', data: fundData, backgroundColor: 'rgba(30,111,80,.8)', borderRadius: 6 },
+            { label: 'Donation Spent (৳)', data: donData, backgroundColor: 'rgba(192,57,43,.7)', borderRadius: 6 }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('balancePie'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Fund Collected', 'Donation Spent', 'Balance'],
+        datasets: [{ data: [@Model.TotalFundCollected, @Model.TotalDonationSpent, @Model.CurrentBalance], backgroundColor: ['#1e6f50','#c0392b','#f4a926'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '65%' }
+});
+</script>
+}

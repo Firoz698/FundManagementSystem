@@ -1,0 +1,64 @@
+@{ ViewData["Title"] = "Monthly Report"; var months = ViewBag.Months as dynamic; }
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h4 class="mb-0 fw-bold"><i class="bi bi-calendar3 me-2 text-primary"></i>Monthly Report @ViewBag.Year</h4>
+    <form method="get" class="d-flex gap-2">
+        <select name="year" class="form-select form-select-sm" style="width:120px">
+            @foreach (var y in (List<int>)ViewBag.Years) {
+                <option value="@y" @@(y == (int)ViewBag.Year ? "selected" : "")>@y</option>
+            }
+        </select>
+        <button class="btn btn-primary btn-sm">View</button>
+    </form>
+</div>
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card bg-success text-white p-3">
+            <small class="opacity-75">Annual Fund Total</small>
+            <h3 class="fw-bold mb-0">৳@((decimal)ViewBag.GrandFund).ToString("N0")</h3>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card bg-danger text-white p-3">
+            <small class="opacity-75">Annual Donation Total</small>
+            <h3 class="fw-bold mb-0">৳@((decimal)ViewBag.GrandDonation).ToString("N0")</h3>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card bg-primary text-white p-3">
+            <small class="opacity-75">Net Balance</small>
+            <h3 class="fw-bold mb-0">৳@(((decimal)ViewBag.GrandFund - (decimal)ViewBag.GrandDonation).ToString("N0"))</h3>
+        </div>
+    </div>
+</div>
+<div class="card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light"><tr><th>Month</th><th>Fund Collected</th><th>Donations Spent</th><th>Net Balance</th><th>Status</th></tr></thead>
+        <tbody>
+            @foreach (var m in months) {
+                decimal balance = (decimal)m.FundTotal - (decimal)m.DonationTotal;
+                <tr>
+                    <td class="fw-semibold">@m.MonthName</td>
+                    <td class="text-success fw-bold">৳@((decimal)m.FundTotal).ToString("N0")</td>
+                    <td class="text-danger">৳@((decimal)m.DonationTotal).ToString("N0")</td>
+                    <td class="@(balance >= 0 ? "text-success" : "text-danger") fw-bold">৳@balance.ToString("N0")</td>
+                    <td>
+                        @if ((decimal)m.FundTotal == 0 && (decimal)m.DonationTotal == 0) {
+                            <span class="badge bg-secondary">No Activity</span>
+                        } else if (balance >= 0) {
+                            <span class="badge bg-success">Surplus</span>
+                        } else {
+                            <span class="badge bg-danger">Deficit</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot class="fw-bold bg-light">
+            <tr><td>ANNUAL TOTAL</td>
+                <td class="text-success">৳@((decimal)ViewBag.GrandFund).ToString("N0")</td>
+                <td class="text-danger">৳@((decimal)ViewBag.GrandDonation).ToString("N0")</td>
+                <td class="@((decimal)ViewBag.GrandFund - (decimal)ViewBag.GrandDonation >= 0 ? "text-success" : "text-danger")">৳@(((decimal)ViewBag.GrandFund - (decimal)ViewBag.GrandDonation).ToString("N0"))</td>
+                <td></td></tr>
+        </tfoot>
+    </table>
+</div></div></div>

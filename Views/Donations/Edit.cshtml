@@ -1,0 +1,47 @@
+@model FundManagementSystem.ViewModels.DonationViewModel
+@{ ViewData["Title"] = "Edit Donation"; ViewData["Subtitle"] = "Update donation details"; }
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="Image" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Title" class="form-label"></label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Amount" class="form-label"></label>
+                            <div class="input-group"><span class="input-group-text">৳</span><input asp-for="Amount" class="form-control" /></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Date" class="form-label"></label>
+                            <input asp-for="Date" class="form-control" type="date" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Image</label>
+                            @if (!string.IsNullOrEmpty(Model.Image))
+                            { <div class="mb-2"><img src="@Model.Image" class="img-preview" id="imgPreview" /></div> }
+                            else { <div class="mb-2"><img id="imgPreview" class="img-preview d-none" /></div> }
+                            <input asp-for="ImageFile" class="form-control" type="file" accept="image/*" data-preview="imgPreview" />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-check-lg me-1"></i>Update</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

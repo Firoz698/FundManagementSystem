@@ -1,0 +1,37 @@
+@model FundManagementSystem.ViewModels.FundReportViewModel
+@{ ViewData["Title"] = "Fund Report"; }
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div><h4 class="mb-0 fw-bold"><i class="bi bi-file-bar-graph me-2 text-primary"></i>Fund Report</h4></div>
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+<div class="card mb-3"><div class="card-body py-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Member</label><select name="userId" asp-items="ViewBag.Users" class="form-select form-select-sm"><option value="">All Members</option></select></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold">From</label><input type="date" name="startDate" class="form-control form-control-sm" value="@Model.StartDate?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-6 col-md-2"><label class="form-label small fw-semibold">To</label><input type="date" name="endDate" class="form-control form-control-sm" value="@Model.EndDate?.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-12 col-md-3"><label class="form-label small fw-semibold">Search Name</label><input type="text" name="search" class="form-control form-control-sm" value="@Model.SearchTerm" placeholder="Member name..." /></div>
+        <div class="col-auto"><button class="btn btn-primary btn-sm">Apply</button><a href="@Url.Action("FundReport")" class="btn btn-outline-secondary btn-sm ms-1">Reset</a></div>
+    </form>
+</div></div>
+<div class="card"><div class="card-header bg-white border-0 pt-3 d-flex justify-content-between">
+    <h6 class="fw-bold mb-0">Results: @Model.Funds.Count entries</h6>
+    <span class="fw-bold text-success">Total: ৳@Model.TotalAmount.ToString("N0")</span>
+</div>
+<div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light"><tr><th>#</th><th>Member</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead>
+        <tbody>
+            @{ int i = 1; decimal running = 0; }
+            @foreach (var f in Model.Funds) { running += f.Amount;
+                <tr>
+                    <td class="small text-muted">@i++</td>
+                    <td class="fw-semibold">@f.User?.Name</td>
+                    <td><span class="text-success fw-bold">৳@f.Amount.ToString("N0")</span></td>
+                    <td><small class="text-muted">@(f.PaymentNote ?? "—")</small></td>
+                    <td><small>@f.Date.ToString("dd MMM yyyy")</small></td>
+                </tr>
+            }
+        </tbody>
+        <tfoot class="table-success"><tr><td colspan="2" class="fw-bold">TOTAL</td><td class="fw-bold text-success">৳@Model.TotalAmount.ToString("N0")</td><td colspan="2"></td></tr></tfoot>
+    </table>
+</div></div></div>

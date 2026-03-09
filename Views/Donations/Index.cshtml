@@ -1,0 +1,121 @@
+@using X.PagedList
+@model X.PagedList.IPagedList<FundManagementSystem.Models.Donation>
+@{
+    ViewData["Title"] = "Donations";
+    ViewData["Subtitle"] = "Expense and charity donation records";
+}
+<div class="section-header">
+    <div></div>
+    <a asp-action="Create" class="btn btn-danger"><i class="bi bi-plus-lg me-1"></i>Add Donation</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <input type="date" name="from" value="@ViewBag.From" class="form-control form-control-sm" style="max-width:160px" placeholder="From" />
+            <input type="date" name="to" value="@ViewBag.To" class="form-control form-control-sm" style="max-width:160px" placeholder="To" />
+            <button class="btn btn-danger btn-sm" type="submit"><i class="bi bi-filter me-1"></i>Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    <th class="ps-3">#</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Image</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr></thead>
+                <tbody>
+                @{int idx = (Model.PageNumber - 1) * Model.PageSize + 1;}
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="ps-3 text-muted">@(idx++)</td>
+                        <td class="fw-500">@d.Title</td>
+                        <td class="text-muted small">@(d.Description?.Length > 50 ? d.Description.Substring(0,50) + "..." : d.Description ?? "-")</td>
+                        <td><span class="badge-expense">৳@d.Amount.ToString("N0")</span></td>
+                        <td>@d.Date.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(d.Image))
+                            {
+                                <a href="@d.Image" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-image"></i></a>
+                            }
+                            else { <span class="text-muted small">None</span> }
+                        </td>
+                        <td class="text-end pe-3">
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-warning me-1"><i class="bi bi-pencil"></i></a>
+                            <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete(@d.Id)"><i class="bi bi-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No donation records found</td></tr>
+                }
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="3" class="ps-3 fw-bold">Page Total</td>
+                        <td><span class="badge-expense fw-bold">৳@Model.Sum(d=>d.Amount).ToString("N0")</span></td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (Model.PageCount > 1)
+{
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <small class="text-muted">Showing @Model.FirstItemOnPage-@Model.LastItemOnPage of @Model.TotalItemCount</small>
+        <nav><ul class="pagination pagination-sm mb-0">
+            @if (Model.HasPreviousPage)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber-1)" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To"><i class="bi bi-chevron-left"></i></a></li>
+            }
+            @for (int p = 1; p <= Model.PageCount; p++)
+            {
+                <li class="page-item @(p==Model.PageNumber?"active":"")"><a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To">@p</a></li>
+            }
+            @if (Model.HasNextPage)
+            {
+                <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.PageNumber+1)" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To"><i class="bi bi-chevron-right"></i></a></li>
+            }
+        </ul></nav>
+    </div>
+}
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content border-0" style="border-radius:14px">
+            <div class="modal-body text-center p-4">
+                <div class="text-danger mb-3" style="font-size:3rem"><i class="bi bi-trash-fill"></i></div>
+                <h6 class="fw-bold">Delete Donation?</h6>
+                <p class="text-muted small">This action cannot be undone.</p>
+                <form id="deleteForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function confirmDelete(id) {
+    document.getElementById('deleteForm').action = '/Donations/Delete/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+}

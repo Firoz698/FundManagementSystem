@@ -1,0 +1,80 @@
+@model FundManagementSystem.Models.User
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["Subtitle"] = "Member profile & fund history";
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card text-center">
+            <div class="card-body p-4">
+                @if (!string.IsNullOrEmpty(Model.ProfileImage))
+                {
+                    <img src="@Model.ProfileImage" class="rounded-circle mb-3" style="width:100px;height:100px;object-fit:cover;border:4px solid #d4edda" />
+                }
+                else
+                {
+                    <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center bg-success text-white" style="width:100px;height:100px;font-size:2.5rem;font-weight:800">
+                        @Model.Name.Substring(0,1).ToUpper()
+                    </div>
+                }
+                <h5 class="fw-bold mb-1">@Model.Name</h5>
+                <p class="text-muted mb-3">@Model.Phone</p>
+                <div class="row g-2 mb-3">
+                    <div class="col-6"><div class="p-2 rounded" style="background:#d4edda"><div class="fw-bold text-success">@Model.Funds.Count</div><div class="small text-muted">Contributions</div></div></div>
+                    <div class="col-6"><div class="p-2 rounded" style="background:#d4edda"><div class="fw-bold text-success">৳@Model.Funds.Sum(f=>f.Amount).ToString("N0")</div><div class="small text-muted">Total Paid</div></div></div>
+                </div>
+                <div class="text-start small">
+                    <div class="mb-2"><i class="bi bi-geo-alt text-muted me-2"></i>@(Model.Address ?? "Not provided")</div>
+                    <div><i class="bi bi-calendar text-muted me-2"></i>Joined @Model.JoinDate.ToString("dd MMM yyyy")</div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning btn-sm flex-fill"><i class="bi bi-pencil me-1"></i>Edit</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm flex-fill">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3"><i class="bi bi-wallet2 text-success me-2"></i>Fund History</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>#</th><th>Amount</th><th>Note</th><th>Date</th><th>Receipt</th></tr></thead>
+                        <tbody>
+                        @{int i = 1;}
+                        @foreach (var f in Model.Funds.OrderByDescending(f => f.Date))
+                        {
+                            <tr>
+                                <td>@(i++)</td>
+                                <td><span class="badge-amount">৳@f.Amount.ToString("N0")</span></td>
+                                <td class="text-muted">@(f.PaymentNote ?? "-")</td>
+                                <td>@f.Date.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(f.PaymentImage))
+                                    {
+                                        <a href="@f.PaymentImage" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-image"></i></a>
+                                    }
+                                    else { <span class="text-muted">-</span> }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Funds.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-3">No fund history yet</td></tr>
+                        }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-success">
+                                <th colspan="1">Total</th>
+                                <th><span class="badge-amount">৳@Model.Funds.Sum(f=>f.Amount).ToString("N0")</span></th>
+                                <th colspan="3"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

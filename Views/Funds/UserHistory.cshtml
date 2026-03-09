@@ -1,0 +1,99 @@
+@model List<Fund>
+@{
+    ViewData["Title"] = "Member Fund History";
+    var user = ViewBag.User as User;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Fund History</h1>
+        <p>Contribution history for @user?.Name</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Users/Details/@user?.Id" class="btn btn-outline-primary"><i class="bi bi-person me-2"></i>View Profile</a>
+        <a href="/Funds" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>All Funds</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="bi bi-cash-stack"></i></div>
+            <div class="stat-label">Total Contributions</div>
+            <div class="stat-value currency">@((decimal)ViewBag.Total).ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="bi bi-hash"></i></div>
+            <div class="stat-label">No. of Payments</div>
+            <div class="stat-value">@Model.Count</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex align-items-center gap-3">
+            @if (!string.IsNullOrEmpty(user?.ProfileImage))
+            {
+                <img src="@user.ProfileImage" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />
+            }
+            else
+            {
+                <div class="avatar">@user?.Name?.Substring(0,1)?.ToUpper()</div>
+            }
+            <div>
+                <div class="fw-600">@user?.Name</div>
+                <div class="text-muted small">@user?.Phone</div>
+            </div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">#</th>
+                    <th class="text-end">Amount</th>
+                    <th>Note</th>
+                    <th>Date</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center py-4 text-muted">No fund history for this member.</td></tr>
+                }
+                @{int i = 1;}
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="ps-3 text-muted">@i</td>
+                        <td class="text-end fw-700 text-success" style="font-family:monospace">৳@f.Amount.ToString("N0")</td>
+                        <td class="text-muted">@(f.PaymentNote ?? "—")</td>
+                        <td class="text-muted">@f.Date.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(f.PaymentImage))
+                            {
+                                <a href="@f.PaymentImage" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-image"></i></a>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+            @if (Model.Any())
+            {
+                <tfoot class="table-light fw-700">
+                    <tr>
+                        <td class="ps-3">Total</td>
+                        <td class="text-end text-success" style="font-family:monospace">৳@((decimal)ViewBag.Total).ToString("N0")</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>

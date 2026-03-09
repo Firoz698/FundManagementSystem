@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "Monthly Report";
+    ViewData["Subtitle"] = "Monthly breakdown of funds and donations";
+    var data = Model as dynamic;
+}
+<div class="section-header">
+    <div></div>
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <select name="year" class="form-select form-select-sm" style="max-width:120px">
+            @foreach (int y in ViewBag.Years)
+            {
+                <option value="@y" selected="@(y == (int)ViewBag.Year)">@y</option>
+            }
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-search me-1"></i>View</button>
+    </form>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-success me-2"></i>@ViewBag.Year Monthly Overview</h6>
+        <canvas id="monthlyChart" style="max-height:280px"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    <th class="ps-3">Month</th>
+                    <th>Fund Collected</th>
+                    <th>Donation Spent</th>
+                    <th>Balance</th>
+                </tr></thead>
+                <tbody>
+                @{
+                    decimal totalFund = 0, totalDon = 0;
+                    if (Model != null)
+                    {
+                        foreach (var row in (IEnumerable<dynamic>)Model)
+                        {
+                            decimal fund = (decimal)row.Fund;
+                            decimal don = (decimal)row.Donation;
+                            decimal bal = fund - don;
+                            totalFund += fund; totalDon += don;
+                    <tr>
+                        <td class="ps-3 fw-500">@row.Month</td>
+                        <td><span class="badge-amount">৳@fund.ToString("N0")</span></td>
+                        <td><span class="badge-expense">৳@don.ToString("N0")</span></td>
+                        <td><span class="@(bal >= 0 ? "badge-amount" : "badge-expense")">৳@bal.ToString("N0")</span></td>
+                    </tr>
+                        }
+                    }
+                }
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td class="ps-3">Annual Total</td>
+                        <td><span class="badge-amount fw-bold">৳@totalFund.ToString("N0")</span></td>
+                        <td><span class="badge-expense fw-bold">৳@totalDon.ToString("N0")</span></td>
+                        <td><span class="@(totalFund-totalDon >= 0 ? "badge-amount" : "badge-expense") fw-bold">৳@((totalFund-totalDon).ToString("N0"))</span></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+@if (Model != null)
+{
+    var months = System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)Model).Select(r => r.Month.ToString()));
+    var funds = System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)Model).Select(r => (decimal)r.Fund));
+    var dons = System.Text.Json.JsonSerializer.Serialize(((IEnumerable<dynamic>)Model).Select(r => (decimal)r.Donation));
+    <text>
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(months),
+            datasets: [
+                { label: 'Fund (৳)', data: @Html.Raw(funds), backgroundColor: 'rgba(30,111,80,.8)', borderRadius: 6 },
+                { label: 'Donation (৳)', data: @Html.Raw(dons), backgroundColor: 'rgba(192,57,43,.7)', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+    </text>
+}
+</script>
+}

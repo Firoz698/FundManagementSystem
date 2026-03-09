@@ -1,0 +1,47 @@
+@model Donation
+@{
+    ViewData["Title"] = "Donation Details";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Donation Details</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Donations/Edit/@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil me-2"></i>Edit</a>
+        <a href="/Donations" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3">
+                    <span class="badge bg-danger-subtle text-danger px-3 py-2 mb-3">Expense</span>
+                    <h3 class="fw-700">@Model.Title</h3>
+                    <p class="text-muted">@(Model.Description ?? "No description provided.")</p>
+                </div>
+                <hr>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="text-muted small fw-600 text-uppercase">Amount</div>
+                        <div class="fw-800 text-danger fs-4" style="font-family:monospace">৳@Model.Amount.ToString("N0")</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small fw-600 text-uppercase">Date</div>
+                        <div class="fw-600">@Model.Date.ToString("dd MMMM yyyy")</div>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Image))
+                {
+                    <hr>
+                    <div>
+                        <div class="text-muted small fw-600 text-uppercase mb-2">Supporting Image</div>
+                        <img src="@Model.Image" alt="Donation" style="max-width:100%;max-height:300px;border-radius:10px;object-fit:cover;" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
